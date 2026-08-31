@@ -15,6 +15,7 @@ MODEL_DIR.mkdir(parents=True, exist_ok=True)
 MODEL_PATH = MODEL_DIR / "final_emotion_model.keras"
 TENSORBOARD_LOG_DIR = MODEL_DIR / "tensorboard_logs"
 LEARNING_CURVES_PATH = MODEL_DIR / "learning_curves.png"
+ARCHITECTURE_PATH = MODEL_DIR / "final_emotion_model_arch.txt"
 
 
 
@@ -131,6 +132,10 @@ model.compile(
     loss="sparse_categorical_crossentropy",
     metrics=["accuracy"],
 )
+
+with ARCHITECTURE_PATH.open("w", encoding="utf-8") as architecture_file:
+    model.summary(print_fn=lambda line: architecture_file.write(line + "\n"))
+
 callbacks = [
     keras.callbacks.EarlyStopping(
         monitor="val_loss",

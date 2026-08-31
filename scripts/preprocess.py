@@ -68,12 +68,22 @@ def preprocess_face(frame, detector=None):
     return cv2.resize(face, IMAGE_SIZE, interpolation=cv2.INTER_AREA)
 
 
-def preprocess_video(video_path, output_dir, sample_interval=1.0, max_seconds=None):
+def preprocess_video(
+    video_path,
+    output_dir,
+    sample_interval=1.0,
+    max_seconds=None,
+    start_seconds=0.0,
+):
     video_path = Path(video_path)
     output_dir = Path(output_dir)
 
     if sample_interval <= 0:
         raise ValueError("sample_interval must be greater than zero")
+    if start_seconds < 0:
+        raise ValueError("start_seconds cannot be negative")
+    if max_seconds is not None and max_seconds < start_seconds:
+        raise ValueError("max_seconds cannot be earlier than start_seconds")
     if not video_path.is_file():
         raise FileNotFoundError(f"Video not found: {video_path}")
 
@@ -82,9 +92,20 @@ def preprocess_video(video_path, output_dir, sample_interval=1.0, max_seconds=No
     if not capture.isOpened():
         raise RuntimeError(f"Could not open video: {video_path}")
 
+    fps = capture.get(cv2.CAP_PROP_FPS)
+    frame_count = capture.get(cv2.CAP_PROP_FRAME_COUNT)
+    duration = frame_count / fps if fps > 0 and frame_count > 0 else None
+    if duration is not None:
+        print(f"Video duration: {duration:.2f}s")
+        if max_seconds is not None and duration < max_seconds:
+            print(
+                f"Warning: requested {max_seconds:.1f}s, but the video is only "
+                f"{duration:.2f}s long."
+            )
+
     detector = create_face_detector()
     saved_paths = []
-    sample_time = 0.0
+    sample_time = start_seconds
 
     try:
         while max_seconds is None or sample_time <= max_seconds:
@@ -128,6 +149,12 @@ def parse_args():
         default=None,
         help="Stop after this video timestamp",
     )
+    parser.add_argument(
+        "--start-seconds",
+        type=float,
+        default=0.0,
+        help="Start sampling at this video timestamp (default: 0)",
+    )
     return parser.parse_args()
 
 def main():
@@ -137,6 +164,7 @@ def main():
         args.output_dir,
         sample_interval=args.interval,
         max_seconds=args.max_seconds,
+        start_seconds=args.start_seconds,
     )
     print(f"Preprocessing complete: saved {len(paths)} face image(s)")
 

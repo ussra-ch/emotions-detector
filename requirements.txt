@@ -1,8 +1,7 @@
-numpy
-pandas
-matplotlib
-scikit-learn
-tensorflow
+numpy==2.0.2
+pandas==2.3.3
+matplotlib==3.9.4
+scikit-learn==1.6.1
+tensorflow==2.20.0
 opencv-python==4.11.0.86
-tensorboard
-pathlib
+tensorboard==2.20.0

@@ -52,7 +52,7 @@ def plot_learning_curves(history, output_path):
     
     
     
-def evaluate_test_set():
+def evaluate_test_set(verbose=0):
     project_root = Path(__file__).resolve().parents[1]
 
     test_path = project_root / "data" / "test_with_emotions.csv"
@@ -85,10 +85,10 @@ def evaluate_test_set():
     test_loss, test_accuracy = model.evaluate(
         X_test,
         y_test,
-        verbose=1,
+        verbose=verbose,
     )
 
-    probabilities = model.predict(X_test, verbose=1)
+    probabilities = model.predict(X_test, verbose=verbose)
     predictions = np.argmax(probabilities, axis=1)
 
     print(f"\nTest loss: {test_loss:.4f}")
@@ -108,5 +108,8 @@ def evaluate_test_set():
     print("Confusion matrix:")
     print(confusion_matrix(y_test, predictions))
 
+    return test_loss, test_accuracy
 
-evaluate_test_set()
+
+if __name__ == "__main__":
+    evaluate_test_set(verbose=1)
