@@ -3,3 +3,4 @@ vend/
 __pycache__/
 *.py[cod]
 data/*.csv
+.matplotlib/
