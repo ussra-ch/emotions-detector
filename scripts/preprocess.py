@@ -17,10 +17,6 @@ def create_face_detector():
 
 
 def preprocess_face(frame, detector=None):
-    """Return a 48x48 grayscale face crop, or None if no face found."""
-    if detector is None:
-        detector = create_face_detector()
-
     gray  = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY) if frame.ndim == 3 else frame
     faces = detector.detectMultiScale(gray, 1.1, 5, minSize=(30, 30))
 
