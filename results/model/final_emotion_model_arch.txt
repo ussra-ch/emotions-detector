@@ -1,0 +1,79 @@
+Final emotion CNN architecture
+==============================
+
+Input: 48 x 48 x 1 grayscale face image
+Output: probabilities for Angry, Disgust, Fear, Happy, Sad, Surprise, Neutral
+
+Data augmentation:
+- Random horizontal flip
+- Random rotation (0.05)
+- Random translation (0.05 horizontal and vertical)
+
+Feature extractor:
+- Conv2D(32, 3x3) + BatchNormalization, repeated twice
+- MaxPooling2D + Dropout(0.20)
+- Conv2D(64, 3x3) + BatchNormalization, repeated twice
+- MaxPooling2D + Dropout(0.25)
+- Conv2D(128, 3x3) + BatchNormalization, repeated twice
+- MaxPooling2D + Dropout(0.30)
+
+Classifier:
+- GlobalAveragePooling2D
+- Dense(128, ReLU)
+- Dropout(0.40)
+- Dense(7, softmax)
+
+Parameters:
+- Trainable parameters: 304,743
+- Non-trainable parameters: 896
+
+Why this architecture was selected
+----------------------------------
+The three convolutional blocks progressively learn simple edges, facial parts,
+and higher-level expression patterns. Batch normalization stabilizes training,
+while pooling reduces spatial size. Data augmentation and increasing dropout
+reduce overfitting. Global average pooling was used instead of a large flattened
+layer to keep the parameter count low. Early stopping, best-model checkpointing,
+and learning-rate reduction were used during training.
+
+The saved model achieves 64.24% accuracy on the labelled test set, exceeding
+the project's 60% requirement. Its learning curves show a small train/validation
+gap, although validation improvement largely plateaus late in training.
+
+Development iterations
+----------------------
+Iteration 1 - establish the input and evaluation pipeline:
+- Parsed the FER pixel strings into 48 x 48 grayscale arrays.
+- Normalized pixels from 0-255 to 0-1.
+- Used a stratified 80/20 training-validation split so every emotion remained
+  represented in both subsets.
+- Kept test_with_emotions.csv completely outside training and model selection.
+
+Iteration 2 - increase feature-learning capacity:
+- Organized the network into three convolutional blocks with 32, 64, and 128
+  filters. Two 3 x 3 convolutions per block allow the network to learn more
+  complex features before each spatial reduction.
+- Added batch normalization after each convolution to stabilize optimization.
+- Used max pooling between blocks to reduce spatial dimensions while retaining
+  the strongest learned responses.
+
+Iteration 3 - control overfitting:
+- Added horizontal flips, small rotations, and small translations so the model
+  would not memorize exact face positions.
+- Added progressively stronger dropout rates of 0.20, 0.25, and 0.30 in the
+  convolutional blocks, followed by 0.40 in the classifier.
+- Replaced a large Flatten-based classifier with GlobalAveragePooling2D. This
+  substantially limits classifier parameters and encourages each feature map
+  to represent a useful high-level pattern.
+
+Iteration 4 - improve training control and select the final checkpoint:
+- Monitored validation loss using TensorBoard and learning curves.
+- Added ReduceLROnPlateau to make smaller updates after validation improvement
+  slowed down.
+- Added EarlyStopping with patience 7 and best-weight restoration.
+- Added ModelCheckpoint so the submitted model is the checkpoint with the best
+  validation loss, even though the recorded run reached its 50-epoch limit.
+
+Only the final submitted configuration has a retained, independently verified
+test result: 64.24%. Earlier stages were development changes rather than final
+test candidates, so no unsupported test scores are claimed for them.
