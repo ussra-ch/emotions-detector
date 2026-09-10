@@ -157,17 +157,14 @@ def parse_args():
     )
     return parser.parse_args()
 
-def main():
-    args = parse_args()
-    paths = preprocess_video(
-        args.video,
-        args.output_dir,
-        sample_interval=args.interval,
-        max_seconds=args.max_seconds,
-        start_seconds=args.start_seconds,
-    )
-    print(f"Preprocessing complete: saved {len(paths)} face image(s)")
+args = parse_args()
+paths = preprocess_video(
+    args.video,
+    args.output_dir,
+    sample_interval=args.interval,
+    max_seconds=args.max_seconds,
+    start_seconds=args.start_seconds,
+)
+print(f"Preprocessing complete: saved {len(paths)} face image(s)")
 
 
-if __name__ == "__main__":
-    main()
