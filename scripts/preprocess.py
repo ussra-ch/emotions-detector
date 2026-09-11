@@ -32,7 +32,7 @@ def preprocess_face(frame, detector):
 
 def predict_emotion(face, model):
     """Predict emotion and return the label along with its confidence probability."""
-    img = face.astype(np.float32)[None, ..., None] / 255.0
+    img = face.astype(np.float32).reshape(1, 48, 48, 1) / 255.0
     preds = model.predict(img, verbose=0)
     
     class_idx = int(np.argmax(preds))
