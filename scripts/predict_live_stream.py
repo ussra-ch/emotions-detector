@@ -24,7 +24,7 @@ def run(source=0, interval=1.0, max_seconds=None, display=False):
     model    = keras.models.load_model(MODEL_PATH)
     detector = create_face_detector()
     cap      = cv2.VideoCapture(source)
-    next_at  = 0.0
+    next_at = time.monotonic() if isinstance(source, int) else 0.0
     label    = ""
 
     while True:
