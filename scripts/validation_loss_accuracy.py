@@ -111,5 +111,4 @@ def evaluate_test_set(verbose=0):
     return test_loss, test_accuracy
 
 
-if __name__ == "__main__":
-    evaluate_test_set(verbose=1)
+evaluate_test_set(verbose=1)

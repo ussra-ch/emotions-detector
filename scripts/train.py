@@ -15,22 +15,8 @@ MODEL_DIR.mkdir(parents=True, exist_ok=True)
 MODEL_PATH = MODEL_DIR / "final_emotion_model.keras"
 TENSORBOARD_LOG_DIR = MODEL_DIR / "tensorboard_logs"
 LEARNING_CURVES_PATH = MODEL_DIR / "learning_curves.png"
-ARCHITECTURE_PATH = MODEL_DIR / "final_emotion_model_arch.txt"
-
-
 
 data = pd.read_csv(train_path)
-
-print(data.columns)
-print("----")
-print(data.shape)
-print("----")
-print(data.isna().sum())
-print("----")
-print(data["emotion"].value_counts().sort_index())
-print("----")
-
-
 emotions = {
     0: "Angry",
     1: "Disgust",
@@ -42,36 +28,12 @@ emotions = {
 }
 
 
-# rsma d awl imaaaage
-# first_row = data.iloc[0]
+def convert_pixels(pixel_string):
+    return np.fromstring(pixel_string, dtype=np.uint8, sep=" ")
 
-# pixels = np.fromstring(
-#     first_row["pixels"],
-#     dtype=np.uint8,
-#     sep=" ",
-# )
-
-# image = pixels.reshape(48, 48)
-# plt.imshow(image, cmap="gray")
-# plt.show()
-
-X = np.stack(
-    data["pixels"].apply(
-        lambda pixel_string: np.fromstring(
-            pixel_string,
-            dtype=np.uint8,
-            sep=" ",
-        )
-    )
-)
-
+X = np.stack(data["pixels"].apply(convert_pixels))
 y = data["emotion"].to_numpy(dtype=np.uint8)
 X = X.reshape(-1, 48, 48, 1)
-
-# print("X shape:", X.shape)
-# print("y shape:", y.shape)
-
-# Neural networks generally train more smoothly with values between 0 and 1
 X = X.astype(np.float32) / 255.0
 
 X_train, X_validation, y_train, y_validation = train_test_split(
@@ -81,22 +43,13 @@ X_train, X_validation, y_train, y_validation = train_test_split(
     random_state=42,
     stratify=y,
 )
-
-print("Training images:", X_train.shape)
-print("Training labels:", y_train.shape)
-print("Validation images:", X_validation.shape)
-print("Validation labels:", y_validation.shape)
-print("Normalized range:", X_train.min(), X_train.max())
-
 model = keras.Sequential([
     layers.Input(shape=(48, 48, 1)),
 
-    # Create slightly varied training images.
     layers.RandomFlip("horizontal"),
     layers.RandomRotation(0.05),
     layers.RandomTranslation(height_factor=0.05, width_factor=0.05),
 
-    # Feature block 1
     layers.Conv2D(32, 3, padding="same", activation="relu"),
     layers.BatchNormalization(),
     layers.Conv2D(32, 3, padding="same", activation="relu"),
@@ -104,7 +57,6 @@ model = keras.Sequential([
     layers.MaxPooling2D(2),
     layers.Dropout(0.20),
 
-    # Feature block 2
     layers.Conv2D(64, 3, padding="same", activation="relu"),
     layers.BatchNormalization(),
     layers.Conv2D(64, 3, padding="same", activation="relu"),
@@ -112,7 +64,6 @@ model = keras.Sequential([
     layers.MaxPooling2D(2),
     layers.Dropout(0.25),
 
-    # Feature block 3
     layers.Conv2D(128, 3, padding="same", activation="relu"),
     layers.BatchNormalization(),
     layers.Conv2D(128, 3, padding="same", activation="relu"),
@@ -120,7 +71,6 @@ model = keras.Sequential([
     layers.MaxPooling2D(2),
     layers.Dropout(0.30),
 
-    # Classification
     layers.GlobalAveragePooling2D(),
     layers.Dense(128, activation="relu"),
     layers.Dropout(0.40),
@@ -132,10 +82,6 @@ model.compile(
     loss="sparse_categorical_crossentropy",
     metrics=["accuracy"],
 )
-
-with ARCHITECTURE_PATH.open("w", encoding="utf-8") as architecture_file:
-    model.summary(print_fn=lambda line: architecture_file.write(line + "\n"))
-
 callbacks = [
     keras.callbacks.EarlyStopping(
         monitor="val_loss",
