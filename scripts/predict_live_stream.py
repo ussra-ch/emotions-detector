@@ -1,4 +1,3 @@
-"""Predict emotions from a webcam or video file."""
 
 import argparse
 import time
@@ -9,43 +8,70 @@ import cv2
 import numpy as np
 from tensorflow import keras
 
-from preprocess import preprocess_face, create_face_detector
+from preprocess import create_face_detector, preprocess_face
 
-MODEL_PATH = Path(__file__).resolve().parents[1] / "results" / "model" / "final_emotion_model.keras"
-EMOTIONS   = ["Angry", "Disgust", "Fear", "Happy", "Sad", "Surprise", "Neutral"]
+# Define paths and emotion labels
+MODEL_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "results"
+    / "model"
+    / "final_emotion_model.keras"
+)
+EMOTIONS = ["Angry", "Disgust", "Fear", "Happy", "Sad", "Surprise", "Neutral"]
 
 
 def get_emotion(face, model):
+    """Predict the emotion of a given face crop using the loaded model."""
     img = face.astype(np.float32)[None, ..., None] / 255.0
     return EMOTIONS[int(np.argmax(model.predict(img, verbose=0)))]
 
 
-def run(source=0, interval=1.0, max_seconds=None, display=False):
-    model    = keras.models.load_model(MODEL_PATH)
+def run(interval=1.0, max_seconds=None, display=False):
+    """Main loop to capture webcam frames and predict emotions."""
+    model = keras.models.load_model(MODEL_PATH)
     detector = create_face_detector()
-    cap      = cv2.VideoCapture(source)
-    next_at = time.monotonic() if isinstance(source, int) else 0.0
-    label    = ""
+
+    # Always use the default webcam (index 0)
+    cap = cv2.VideoCapture(0)
+    next_at = time.monotonic()
+    start_time = time.monotonic()
+    label = ""
 
     while True:
         ok, frame = cap.read()
         if not ok:
+            print("Error: Failed to capture frame from webcam.")
             break
 
-        elapsed = time.monotonic() if isinstance(source, int) else cap.get(cv2.CAP_PROP_POS_MSEC) / 1000.0
+        # Calculate elapsed time from the start
+        elapsed_total = time.monotonic() - start_time
 
-        if max_seconds and elapsed > max_seconds:
+        # Stop if max_seconds limit is reached
+        if max_seconds and elapsed_total > max_seconds:
             break
 
-        if elapsed >= next_at:
-            face  = preprocess_face(frame, detector)
-            label = get_emotion(face, model) if face is not None else "No face"
+        # Predict emotion at specified intervals
+        if time.monotonic() >= next_at:
+            face = preprocess_face(frame, detector)
+            label = (
+                get_emotion(face, model) if face is not None else "No face"
+            )
             print(f"{datetime.now().strftime('%H:%M:%S')} — {label}")
             next_at += interval
 
+        # Display the video stream if requested
         if display:
-            cv2.putText(frame, label, (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 255, 0), 2)
             cv2.imshow("Emotions", frame)
+            cv2.putText(
+                frame,
+                label,
+                (20, 40),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                1.0,
+                (0, 255, 0),
+                2,
+            )
+            # Press 'q' to exit the display window
             if cv2.waitKey(1) & 0xFF == ord("q"):
                 break
 
@@ -54,19 +80,27 @@ def run(source=0, interval=1.0, max_seconds=None, display=False):
 
 
 def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("source",        nargs="?", default="0")
-    p.add_argument("--interval",    type=float, default=1.0)
-    p.add_argument("--max-seconds", type=float, default=None)
-    p.add_argument("--display",     action="store_true")
+    p = argparse.ArgumentParser(
+        description="Predict emotions live from the webcam."
+    )
+    p.add_argument(
+        "--interval",
+        type=float,
+        default=1.0,
+        help="Time interval between predictions in seconds",
+    )
+    p.add_argument(
+        "--max-seconds",
+        type=float,
+        default=None,
+        help="Maximum duration to run the script in seconds",
+    )
+    p.add_argument(
+        "--display", action="store_true", help="Display the live video window"
+    )
     args = p.parse_args()
 
-    try:
-        source = int(args.source)
-    except ValueError:
-        source = args.source
-
-    run(source, args.interval, args.max_seconds, args.display)
+    run(args.interval, args.max_seconds, args.display)
 
 
 if __name__ == "__main__":
