@@ -18,14 +18,15 @@ CASCADE = Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml"
 
 
 def preprocess_face(frame, detector):
-    """Detect the largest face, crop, and resize it to 48x48 grayscale."""
+    """Detect a single face, crop, and resize it to 48x48 grayscale."""
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY) if frame.ndim == 3 else frame
     faces = detector.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=5, minSize=(30, 30))
 
     if len(faces) == 0:
         return None
 
-    x, y, w, h = max(faces, key=lambda f: f[2] * f[3])
+    x, y, w, h = faces[0]
+    
     return cv2.resize(gray[y:y+h, x:x+w], (48, 48), interpolation=cv2.INTER_AREA)
 
 
