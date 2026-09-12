@@ -1,4 +1,3 @@
-"""Predict emotions from a video file and save face images with their predicted labels."""
 
 import argparse
 from datetime import datetime
@@ -19,7 +18,6 @@ CASCADE = Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml"
 
 
 def preprocess_face(frame, detector):
-    """Detect a single face, crop, and resize it to 48x48 grayscale."""
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY) if frame.ndim == 3 else frame
     faces = detector.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=5, minSize=(30, 30))
 
@@ -32,7 +30,6 @@ def preprocess_face(frame, detector):
 
 
 def predict_emotion(face, model):
-    """Predict emotion and return the label along with its confidence probability."""
     img = face.astype(np.float32).reshape(1, 48, 48, 1) / 255.0
     preds = model.predict(img, verbose=0)
     
@@ -44,12 +41,11 @@ def predict_emotion(face, model):
 
 def main():
     parser = argparse.ArgumentParser(description="Predict emotions from a video file and save crops.")
-    parser.add_argument("video", nargs="?", type=Path, default=DEFAULT_INPUT)
-    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--video", type=Path, default=DEFAULT_INPUT)
     args = parser.parse_args()
 
     # Create the output directory if it doesn't exist
-    output_dir = Path(args.output_dir)
+    output_dir = DEFAULT_OUTPUT
     output_dir.mkdir(parents=True, exist_ok=True)
 
     # Load model, detector, and video file directly
