@@ -52,6 +52,11 @@ def main():
     model = keras.models.load_model(MODEL_PATH)
     detector = cv2.CascadeClassifier(str(CASCADE))
     cap = cv2.VideoCapture(str(args.video))
+    fps = cap.get(cv2.CAP_PROP_FPS)
+    frame_count = cap.get(cv2.CAP_PROP_FRAME_COUNT)
+    if frame_count/fps < 20:
+        print("minimum size is 20s")
+        return
 
     print("Reading video stream ...\n")
     saved_count = 0
