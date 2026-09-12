@@ -47,11 +47,7 @@ def plot_learning_curves(history, output_path):
     figure.tight_layout()
     figure.savefig(output_path, dpi=150)
     plt.close(figure)
-    
-    
-    
-    
-    
+
 def evaluate_test_set(verbose=0):
     project_root = Path(__file__).resolve().parents[1]
 
@@ -111,4 +107,5 @@ def evaluate_test_set(verbose=0):
     return test_loss, test_accuracy
 
 
-evaluate_test_set(verbose=1)
+if __name__ == "__main__":
+    evaluate_test_set(verbose=1)
