@@ -1,4 +1,5 @@
 /data
+/results/preprocessing_test/image_*.png
 vend/
 .venv/
 .DS_Store

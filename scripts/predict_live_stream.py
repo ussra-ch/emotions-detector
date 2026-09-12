@@ -2,10 +2,9 @@ from datetime import datetime
 from pathlib import Path
 
 import cv2
-import numpy as np
 from tensorflow import keras
 
-from preprocess import CASCADE, preprocess_face
+from preprocess import CASCADE, preprocess_face, predict_emotion
 
 MODEL_PATH = (
     Path(__file__).resolve().parents[1]
@@ -13,20 +12,31 @@ MODEL_PATH = (
     / "model"
     / "final_emotion_model.keras"
 )
-EMOTIONS = ["Angry", "Disgust", "Fear", "Happy", "Sad", "Surprise", "Neutral"]
+OUTPUT_DIR = Path(__file__).resolve().parents[1] / "results" / "preprocessing_test"
 
 
-def get_emotion(face, model):
-  img = face.astype(np.float32)[None, ..., None] / 255.0
-  return EMOTIONS[int(np.argmax(model.predict(img, verbose=0)))]
+def next_image_number(output_dir):
+  """Return the next free image number without overwriting earlier captures."""
+  numbers = []
+  for image_path in output_dir.glob("image_*_*.png"):
+    try:
+      numbers.append(int(image_path.name.split("_", 2)[1]))
+    except (IndexError, ValueError):
+      continue
+  return max(numbers, default=-1) + 1
 
 
 def run():
+  OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
   model = keras.models.load_model(MODEL_PATH)
   detector = cv2.CascadeClassifier(str(CASCADE))
 
   cap = cv2.VideoCapture(0)
+  if not cap.isOpened():
+    raise RuntimeError("Could not open the webcam.")
+
   label = "No face"
+  image_number = next_image_number(OUTPUT_DIR)
 
   print("Starting live stream detection. Press 'q' to exit.")
 
@@ -38,9 +48,18 @@ def run():
 
     face = preprocess_face(frame, detector)
     if face is not None:
-      label = get_emotion(face, model)
+      label, confidence = predict_emotion(face, model)
       current_time = datetime.now().strftime("%H:%M:%S")
-      print(f"{current_time} — {label}")
+
+      filename = f"image_{image_number}_{label}.png"
+      output_path = OUTPUT_DIR / filename
+      if not cv2.imwrite(str(output_path), face):
+        print(f"Could not save: {filename}\n")
+      else:
+        print("Preprocessing ...")
+        print(f"{current_time}s : {label} , {int(confidence)}%")
+        print(f"Saved: {filename}\n")
+        image_number += 1
     else:
       label = "No face"
 
