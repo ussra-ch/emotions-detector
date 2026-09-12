@@ -6,6 +6,8 @@ import pandas as pd
 Path("results/eda").mkdir(parents=True, exist_ok=True)
 
 train_df = pd.read_csv("data/train.csv")
+print(train_df.shape[0])  #rows  28709  big data 
+print(train_df.shape[1]) #columns   2
 emotions = ["Angry", "Disgust", "Fear", "Happy", "Sad", "Surprise", "Neutral"]
 
 fig, axes = plt.subplots(1, 7, figsize=(14, 2.5))
