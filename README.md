@@ -147,61 +147,41 @@ For per-class metrics and a confusion matrix:
 python3 scripts/validation_loss_accuracy.py
 ```
 
-## Preprocess a video
+## Predict emotions from a recorded video
 
-The default input is `results/preprocessing_test/input_video.mp4`. The command
-samples one frame per second, detects the largest face, and saves centered
-48 x 48 grayscale PNG images.
+The default input is `results/preprocessing_test/input_video.mp4`. For every
+video frame containing a face, the script creates a centered 48 x 48 grayscale
+crop, predicts its emotion, and saves it in `results/preprocessing_test`.
 
 ```bash
-python3 scripts/preprocess.py --max-seconds 20
+python3 scripts/preprocess.py
 ```
 
-To use another video:
+To process another video or choose another output directory:
 
 ```bash
 python3 scripts/preprocess.py path/to/video.mp4 \
-  --output-dir results/preprocessing_test \
-  --max-seconds 20
+  --output-dir path/to/output
 ```
 
-A genuine 20-second video should produce 20 or 21 images when a face is visible
-at every sampled timestamp. A shorter video cannot produce 20 unique samples.
-For a longer video whose face appears after an introduction, select a 20-second
-range explicitly:
+## Live webcam detection
 
 ```bash
-python3 scripts/preprocess.py --start-seconds 3 --max-seconds 22
+python3 scripts/predict_live_stream.py
 ```
 
-## Predict emotions from video
+The preview window remains open while the script detects emotions. Each
+detected face is saved in `results/preprocessing_test`, and the terminal shows:
 
-Recorded video, terminal output only:
-
-```bash
-python3 scripts/predict_live_stream.py \
-  results/preprocessing_test/input_video.mp4 \
-  --max-seconds 20
+```text
+Preprocessing ...
+11:11:21s : Neutral , 67%
+Saved: image_4112_Neutral.png
 ```
 
-Recorded video with a preview window:
-
-```bash
-python3 scripts/predict_live_stream.py \
-  results/preprocessing_test/input_video.mp4 \
-  --max-seconds 20 \
-  --display
-```
-
-Webcam:
-
-```bash
-python3 scripts/predict_live_stream.py --display
-```
-
-Press `q` in the preview window or `Ctrl+C` in the terminal to stop. Use a
-smaller interval, such as `--interval 0.2`, to sample brief expressions more
-frequently. This changes sampling frequency, not model accuracy.
+Image numbering continues after the highest existing image number so previous
+captures are not overwritten. Generated `image_*.png` files are ignored by
+Git. Press `q` in the preview window to stop the camera.
 
 ## TensorBoard
 
