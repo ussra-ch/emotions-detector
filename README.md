@@ -31,6 +31,12 @@ data/
   train.csv
   test_with_emotions.csv
 results/
+  eda/
+    average_faces.png
+    class_distribution.png
+    pixel_statistics.png
+    sample_faces.png
+    train_vs_test_faces.png
   model/
     final_emotion_model.keras
     final_emotion_model_arch.txt
@@ -41,6 +47,7 @@ results/
     input_video.mp4
     image0.png ...
 scripts/
+  exploratory_data_analysis.py
   train.py
   predict.py
   preprocess.py
@@ -76,6 +83,29 @@ data/test_with_emotions.csv
 
 The CSV files are ignored by Git because they are large and can be downloaded
 from the dataset source in the project brief.
+
+## Explore the data (EDA)
+
+```bash
+python3 scripts/exploratory_data_analysis.py
+```
+
+The script loads `train.csv` and `test_with_emotions.csv` and saves plots to `results/eda/`:
+
+- `class_distribution.png` - class balance in train vs test;
+- `sample_faces.png` - two example faces per emotion;
+- `train_vs_test_faces.png` - one face per emotion from train and test sets;
+- `average_faces.png` - the average 48 x 48 face per emotion;
+- `pixel_statistics.png` - brightness and contrast distribution.
+
+Key facts the EDA reveals:
+
+- 28,709 training and 7,178 test examples, all 48 x 48 grayscale faces.
+- The data is imbalanced: Disgust has only 436 training samples (1.5%),
+  while Happy has 7,215 (25.1%). Train and test sets share the same
+  distribution, so the imbalance is not an artifact of the split.
+- 1,236 training examples are exact duplicates.
+- The imbalance explains why the model reaches its lowest recall on Disgust.
 
 ## Train the CNN
 
