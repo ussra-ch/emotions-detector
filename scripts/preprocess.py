@@ -14,6 +14,7 @@ DEFAULT_OUTPUT = PROJECT_ROOT / "results" / "preprocessing_test"
 
 MODEL_PATH = PROJECT_ROOT / "results" / "model" / "final_emotion_model.keras"
 EMOTIONS = ["Angry", "Disgust", "Fear", "Happy", "Sad", "Surprise", "Neutral"]
+
 CASCADE = Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml"
 
 
